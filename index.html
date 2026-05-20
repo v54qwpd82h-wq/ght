@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G-Legacy - Digital Experience</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #1e0b36 0%, #3a1c6a 50%, #140526 100%);
+            --card-bg: rgba(255, 255, 255, 0.07);
+            --text-color: #ffffff;
+            --text-muted: #b3a2cd;
+            --accent-gradient: linear-gradient(90deg, #8a4fff, #ca54be);
+            --btn-gradient: linear-gradient(90deg, #7135e6, #b137a5);
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        [data-theme="light"] {
+            --bg-gradient: linear-gradient(135deg, #f5f0ff 0%, #e8dcff 100%);
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --text-color: #1e0b36;
+            --text-muted: #62507d;
+            --accent-gradient: linear-gradient(90deg, #622ad2, #a02894);
+            --btn-gradient: linear-gradient(90deg, #622ad2, #a02894);
+            --border-color: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- ANIMASYON --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 15px rgba(202, 84, 190, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 0 25px rgba(202, 84, 190, 0.8); }
+            100% { transform: scale(1); box-shadow: 0 0 15px rgba(202, 84, 190, 0.4); }
+        }
+
+        .animated-card {
+            animation: fadeIn 0.6s ease forwards;
+        }
+
+        /* --- EKRAN LANG AK LOGIN --- */
+        .screen {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .screen.active {
+            display: flex !important;
+        }
+
+        .logo-circle {
+            width: 120px;
+            height: 120px;
+            background: var(--accent-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 25px;
+            animation: pulse 3s infinite;
+        }
+
+        .brand-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-bottom: 40px;
+            font-size: 1.1rem;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .btn-lang, .btn-primary {
+            background: var(--btn-gradient);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s, filter 0.2s;
+        }
+
+        .btn-lang:hover, .btn-primary:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        /* --- INPUT NON --- */
+        .input-field {
+            width: 100%;
+            max-width: 320px;
+            padding: 14px 20px;
+            border-radius: 50px;
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-color);
+            font-size: 1rem;
+            margin-bottom: 20px;
+            outline: none;
+            text-align: center;
+        }
+
+        .input-field::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* --- DASHBOARD INTERFACE --- */
+        .app-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        .user-welcome {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .settings-bar {
+            display: flex;
+            gap: 15px;
+        }
+
+        .icon-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* GRID SECTIONS */
+        .grid-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ca54be;
+        }
+
+        .card-title i {
+            color: #8a4fff;
+        }
+
+        .price-tag {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            margin: 15px 0;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 5px 15px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .item-list {
+            list-style: none;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .item-list li {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .item-list li i {
+            color: #2ecc71;
+        }
+
+        /* SONDAGE WHATSAPP */
+        .survey-container {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 15px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .survey-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .survey-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .survey-radio {
+            display: none;
+        }
+
+        .survey-label {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: block;
+            text-align: center;
+        }
+
+        .survey-radio:checked + .survey-label {
+            background: var(--accent-gradient);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* --- NATCASH & PEMAN --- */
+        .payment-box {
+            background: #e67e22;
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-top: 15px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(230, 126, 34, 0.3);
+        }
+
+        .natcash-logo {
+            background: #ffffff;
+            color: #e67e22;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-weight: 900;
+            font-style: italic;
+        }
+
+        /* --- FÒMILÈ TRAVAY --- */
+        .form-group {
+            text-align: left;
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-left: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid var(--border-color);
+            padding: 10px 15px;
+            border-radius: 10px;
+            color: white;
+            margin-top: 5px;
+        }
+
+        .select-control {
+            width: 100%;
+            background: #251342;
+            border: 1px solid var(--border-color);
+            padding: 10px 15px;
+            border-radius: 10px;
+            color: white;
+            margin-top: 5px;
+        }
+
+        /* MODAL PARAMÈT */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background: #251342;
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 90%;
+            color: white;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .footer-credit {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="screen-lang" class="screen active">
+        <div class="logo-circle">GL</div>
+        <h1 class="brand-title">G-Legacy</h1>
+        <p class="subtitle" id="lang-sub">Choose your language to start your digital experience.</p>
+        <div class="btn-group">
+            <button class="btn-lang" onclick="selectLanguage('kr')">🇭🇹 Kreyòl</button>
+            <button class="btn-lang" onclick="selectLanguage('fr')">🇫🇷 Français</button>
+            <button class="btn-lang" onclick="selectLanguage('en')">🇺🇸 English</button>
+        </div>
+    </div>
+
+    <div id="screen-login" class="screen">
+        <div class="logo-circle">GL</div>
+        <h2 id="login-title" style="margin-bottom: 20px;">Kreye Kont Ou</h2>
+        <input type="text" id="username-input" class="input-field" placeholder="Antre non ou la...">
+        <button class="btn-primary" onclick="saveUser()"><i class="fa-solid fa-arrow-right-to-bracket"></i> Kontiye</button>
+    </div>
+
+    <div id="screen-dashboard" class="screen" style="justify-content: flex-start; padding-top: 10px;">
+        <div class="app-container animated-card">
+            <header>
+                <div class="user-welcome" id="welcome-text">Bienvenue, ...</div>
+                <div class="settings-bar">
+                    <button class="icon-btn" onclick="toggleTheme()" title="Chanje Koulè"><i class="fa-solid fa-moon" id="theme-icon"></i></button>
+                    <button class="icon-btn" onclick="openSettings()" title="Paramèt"><i class="fa-solid fa-gear"></i></button>
+                </div>
+            </header>
+
+            <div class="grid-sections">
+                
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-graduation-cap"></i> <span class="t-cours">Cours en Ligne</span></div>
+                    <ul class="item-list">
+                        <li><i class="fa-solid fa-check"></i> Kreye Tikomik</li>
+                        <li><i class="fa-solid fa-check"></i> Kreye Application</li>
+                        <li><i class="fa-solid fa-check"></i> Kreye Site Web</li>
+                        <li><i class="fa-solid fa-check"></i> Kreye Videyo ak AI</li>
+                    </ul>
+                    <div class="price-tag">$30 USD</div>
+                    <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="orderService('Cours en Ligne', 30)"><i class="fa-solid fa-cart-shopping"></i> Achte Kounye a</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-rocket"></i> <span class="t-booster">Booster Paj</span></div>
+                    <ul class="item-list">
+                        <li><i class="fa-solid fa-bolt"></i> Tiktok, YouTube, Facebook etc.</li>
+                        <li><i class="fa-solid fa-bolt"></i> Rejenn 10K Abòne rapid</li>
+                        <li><i class="fa-solid fa-bolt"></i> Ogmante View ak Like</li>
+                    </ul>
+                    <div class="price-tag">$70 USD / 10k</div>
+                    <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="orderService('Booster Paj (10k)', 70)"><i class="fa-solid fa-paper-plane"></i> Boost Paj Ou</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><i class="fa-brands fa-whatsapp"></i> <span class="t-wa">Sèvis WhatsApp & Followers</span></div>
+                    <p style="font-size:0.85rem; color:var(--text-muted); text-align:left;">Chwazi kantite abòne ou bezwen pou chèn lan nan sondaj la:</p>
+                    
+                    <div class="survey-container">
+                        <div class="survey-title"><i class="fa-solid fa-square-poll-horizontal" style="color:#25d366;"></i> Kantite Abòne?</div>
+                        <div class="survey-options">
+                            <input type="radio" name="sub_qty" id="opt1" value="1k" class="survey-radio" checked>
+                            <label for="opt1" class="survey-label">1k</label>
+                            
+                            <input type="radio" name="sub_qty" id="opt2" value="2k" class="survey-radio">
+                            <label for="opt2" class="survey-label">2k</label>
+
+                            <input type="radio" name="sub_qty" id="opt3" value="10k" class="survey-radio">
+                            <label for="opt3" class="survey-label">10k</label>
+
+                            <input type="radio" name="sub_qty" id="opt4" value="20k" class="survey-radio">
+                            <label for="opt4" class="survey-label">20k</label>
+
+                            <input type="radio" name="sub_qty" id="opt5" value="50k" class="survey-radio">
+                            <label for="opt5" class="survey-label">50k</label>
+
+                            <input type="radio" name="sub_qty" id="opt6" value="100k+" class="survey-radio">
+                            <label for="opt6" class="survey-label">100k+</label>
+                        </div>
+                    </div>
+                    <button class="btn-primary" style="width:100%; margin-top:15px;" onclick="orderWhatsApp()"><i class="fa-solid fa-basket-shopping"></i> Kòmande Chèn nan</button>
+                </div>
+
+                <div class="card">
+                    <div class="card-title"><i class="fa-solid fa-briefcase"></i> <span class="t-travay">Espas Travay & Afilyasyon</span></div>
+                    <ul class="item-list" style="margin-bottom:15px;">
+                        <li><i class="fa-solid fa-money-bill-wave"></i> Envite 5 moun = W'ap fè 500 HTG</li>
+                        <li><i class="fa-solid fa-money-bill-wave"></i> Envite 10 moun = W'ap fè 1000 HTG</li>
+                        <li><i class="fa-solid fa-gift"></i> Fòmasyon sou Resèt Lakay (Savon, Lwil cheve...) enkli tou!</li>
+                    </ul>
+                    
+                    <div class="form-group">
+                        <label>Kote ou rete?</label>
+                        <input type="text" id="work-location" class="form-control" placeholder="Eg: Pòtoprens">
+                    </div>
+                    <div class="form-group">
+                        <label>Kilè ou disponib pou travay?</label>
+                        <select id="work-time" class="select-control">
+                            <option value="Maten (Matin)">Maten</option>
+                            <option value="Aswè (Soir)">Aswè</option>
+                            <option value="Toude (Les deux)">Maten ak Aswè</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Kijan ou vle touche?</label>
+                        <select id="payout-method" class="select-control">
+                            <option value="Natcash">Natcash</option>
+                            <option value="MonCash">MonCash</option>
+                        </select>
+                    </div>
+                    <button class="btn-primary" style="width:100%; background:linear-gradient(90deg, #2ecc71, #27ae60);" onclick="submitJobApplication()"><i class="fa-solid fa-user-plus"></i> Voye Aplikasyon</button>
+                </div>
+
+            </div>
+
+            <div class="card" style="margin-bottom: 20px;">
+                <div class="card-title" style="justify-content:center; color:#e67e22;"><i class="fa-solid fa-credit-card"></i> Sistèm Peman Ofisyèl</div>
+                <p style="font-size: 0.95rem;">Pou nenpòt sèvis ou chwazi anlè a, ou ka fè transfè a dirèkteman sou nimewo sa a:</p>
+                <div class="payment-box">
+                    <span class="natcash-logo">natcash</span> Nimewo Kont: 43 59 53 35
+                </div>
+            </div>
+
+            <div class="footer-credit">© 2026 G-Legacy. Tout dwa rezève.</div>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>Paramètres / Settings</div>
+                <span style="cursor:pointer;" onclick="closeSettings()">&times;</span>
+            </div>
+            <div class="form-group">
+                <label>Chanje Non ou:</label>
+                <input type="text" id="edit-username" class="form-control">
+            </div>
+            <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="updateProfile()">Sove Chanjman</button>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'kr';
+        let currentUser = '';
+
+        const translations = {
+            kr: { welcome: "Byenveni", cours: "Kou an Liy", booster: "Booster Paj", wa: "Sèvis WhatsApp", travay: "Espas Travay", placeholder: "Antre non ou la...", btnText: "Kontiye" },
+            fr: { welcome: "Bienvenue", cours: "Cours en Ligne", booster: "Booster Page", wa: "Services WhatsApp", travay: "Espace Travail", placeholder: "Entrez votre nom...", btnText: "Continuer" },
+            en: { welcome: "Welcome", cours: "Online Courses", booster: "Page Booster", wa: "WhatsApp Services", travay: "Work Space", placeholder: "Enter your name...", btnText: "Continue" }
+        };
+
+        window.onload = function() {
+            const savedName = localStorage.getItem('gl_user_name');
+            const savedTheme = localStorage.getItem('gl_theme');
+            
+            if(savedTheme === 'light') {
+                document.body.setAttribute('data-theme', 'light');
+                document.getElementById('theme-icon').className = "fa-solid fa-sun";
+            }
+
+            if(savedName) {
+                currentUser = savedName;
+                showDashboard();
+            }
+        };
+
+        function selectLanguage(lang) {
+            currentLang = lang;
+            
+            // Retire klas active sou ekran lang lan epi kache li nèt
+            document.getElementById('screen-lang').classList.remove('active');
+            document.getElementById('screen-lang').style.display = 'none';
+            
+            // Adapte tèks ekran login lan paraprò ak lang lan
+            const t = translations[currentLang];
+            document.getElementById('username-input').placeholder = t.placeholder;
+            
+            if(currentUser) {
+                showDashboard();
+            } else {
+                // Afiche ekran login lan
+                document.getElementById('screen-login').classList.add('active');
+            }
+        }
+
+        function saveUser() {
+            const nameInput = document.getElementById('username-input').value.trim();
+            if(nameInput === "") {
+                alert(currentLang === 'kr' ? "Tanpri antre yon non valid!" : "Veuillez entrer un nom valide!");
+                return;
+            }
+            currentUser = nameInput;
+            localStorage.setItem('gl_user_name', currentUser);
+            showDashboard();
+        }
+
+        function showDashboard() {
+            // Asire nou tout ekran avan yo kache nèt
+            document.getElementById('screen-lang').classList.remove('active');
+            document.getElementById('screen-lang').style.display = 'none';
+            document.getElementById('screen-login').classList.remove('active');
+            document.getElementById('screen-login').style.display = 'none';
+            
+            // Afiche dashboard la
+            document.getElementById('screen-dashboard').classList.add('active');
+            
+            const t = translations[currentLang] || translations['kr'];
+            document.getElementById('welcome-text').innerHTML = `<i class="fa-solid fa-circle-user"></i> ${t.welcome}, ${currentUser}!`;
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.body.getAttribute('data-theme');
+            const icon = document.getElementById('theme-icon');
+            if(currentTheme === 'light') {
+                document.body.removeAttribute('data-theme');
+                icon.className = "fa-solid fa-moon";
+                localStorage.setItem('gl_theme', 'dark');
+            } else {
+                document.body.setAttribute('data-theme', 'light');
+                icon.className = "fa-solid fa-sun";
+                localStorage.setItem('gl_theme', 'light');
+            }
+        }
+
+        function openSettings() {
+            document.getElementById('edit-username').value = currentUser;
+            document.getElementById('settings-modal').style.display = 'flex';
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').style.display = 'none';
+        }
+
+        function updateProfile() {
+            const newName = document.getElementById('edit-username').value.trim();
+            if(newName !== "") {
+                currentUser = newName;
+                localStorage.setItem('gl_user_name', currentUser);
+                showDashboard();
+                closeSettings();
+            }
+        }
+
+        function orderService(serviceName, price) {
+            const message = `Bonjou G-Legacy, mwen rele ${currentUser}. Mwen ta renmen achte sèvis sa a: *${serviceName}* pou $${price} USD. Mwen pare poum fè peman Natcash la sou 43 59 53 35.`;
+            const whatsappUrl = `https://wa.me/50934830635?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function orderWhatsApp() {
+            const selectedQty = document.querySelector('input[name="sub_qty"]:checked').value;
+            const message = `Bonjou G-Legacy, mwen se ${currentUser}. Mwen vle achte yon chèn WhatsApp ki gen *${selectedQty}* abòne. Tanpri ban m detay pou m peye sou Natcash 43 59 53 35.`;
+            const whatsappUrl = `https://wa.me/50934830635?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function submitJobApplication() {
+            const location = document.getElementById('work-location').value.trim();
+            const time = document.getElementById('work-time').value;
+            const payout = document.getElementById('payout-method').value;
+
+            if(location === "") {
+                alert("Tanpri ranpli kote ou rete a!");
+                return;
+            }
+
+            const message = `*APLIKASYON POU TRAVAY / AFILYASYON (G-Legacy)*\n\n` +
+                            `• *Non:* ${currentUser}\n` +
+                            `• *Kote li rete:* ${location}\n` +
+                            `• *Disponibilite:* ${time}\n` +
+                            `• *Metòd Peman chwazi:* ${payout}\n\n` +
+                            `*Eksplikasyon Pwogram nan:* Mwen konprann ke si mwen rekòmande 5 moun pou pran sèvis n'ap banm 500 HTG, si se 10 moun m'ap fè 1000 HTG, plis fòmasyon sou Resèt Lakay yo (Savon, lwil...). Mwen prè pou m kòmanse!`;
+
+            const whatsappUrl = `https://wa.me/50934830
